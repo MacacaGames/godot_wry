@@ -12,7 +12,6 @@ use {
 use {
     raw_window_handle::{AppKitWindowHandle},
     std::ffi::c_void,
-    std::mem::transmute,
     std::ptr::NonNull,
 };
 
@@ -21,6 +20,9 @@ use {
     std::ffi::c_ulong,
     raw_window_handle::{XlibWindowHandle},
 };
+
+#[cfg(target_os = "ios")]
+use {raw_window_handle::UiKitWindowHandle, std::ffi::c_void, std::ptr::NonNull};
 
 pub struct GodotWindow {
     pub window_id: i32,
@@ -54,10 +56,29 @@ impl HasWindowHandle for GodotWindow {
         unsafe {
             Ok(WindowHandle::borrow_raw(
                 RawWindowHandle::AppKit(AppKitWindowHandle::new({
-                    let ptr: *mut c_void = transmute(window_handle);
+                    let ptr: *mut c_void = std::ptr::with_exposed_provenance_mut(window_handle as usize);
                     NonNull::new(ptr).expect("Id<T> should never be null")
                 }))
             ))
+        }
+    }
+
+    #[cfg(target_os = "ios")]
+    fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
+        let display_server = DisplayServer::singleton();
+        let window_handle = display_server
+            .window_get_native_handle_ex(HandleType::WINDOW_VIEW)
+            .window_id(self.window_id)
+            .done();
+        if window_handle == 0 {
+            return Err(HandleError::Unavailable);
+        }
+        unsafe {
+            let ptr: *mut c_void = std::ptr::with_exposed_provenance_mut(window_handle as usize);
+            let view = NonNull::new(ptr).ok_or(HandleError::Unavailable)?;
+            Ok(WindowHandle::borrow_raw(RawWindowHandle::UiKit(
+                UiKitWindowHandle::new(view),
+            )))
         }
     }
 

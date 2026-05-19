@@ -78,7 +78,7 @@ Please refer to the [Docs](https://godot-wry.doce.sh) for API reference and in-d
 | **Mac (Intel, Apple Sillicon)** | ✅ Supported   | WebKit                     |
 | **Linux (X11)**                 | 🚧 Supported\* | WebKitGTK                  |
 | **Android**                     | ⏳ Planned     | Android WebView (Chromium) |
-| **iOS**                         | ⏳ Planned     | WebKit                     |
+| **iOS (device)**                | 🚧 Supported\* | WebKit                     |
 | **Browser/HTML5**               | ⏳ Planned     | —                          |
 
 ### Linux
@@ -87,15 +87,24 @@ Please refer to the [Docs](https://godot-wry.doce.sh) for API reference and in-d
 
 \* X11 support only. Transparency is currently not supported. See [#17](https://github.com/doceazedo/godot_wry/issues/17).
 
-### Android/iOS
+### iOS
 
-WRY itself already has [mobile support](https://github.com/tauri-apps/wry/blob/dev/MOBILE.md). Contributions to add Android/iOS support in this extension are welcome!
+\* iOS exports currently ship a device-only arm64 xcframework. Build it on macOS with Xcode installed:
+
+```sh
+$ just build-ios
+```
+
+### Android
+
+WRY itself already has [mobile support](https://github.com/tauri-apps/wry/blob/dev/MOBILE.md). Contributions to add Android support in this extension are welcome!
 
 ## ❌ Caveats
 
 - Webview always renders on top
 - Different browser engines across platforms
 - No automatic dependency checks
+- iOS support is device-only for now
 
 You can learn more about these caveats on the [Caveats](https://godot-wry.doce.sh/about/caveats.html) documentation page.
 

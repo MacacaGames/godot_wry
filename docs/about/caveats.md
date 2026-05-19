@@ -10,8 +10,11 @@ The webview is rendered directly in the OS window as a native UI element, always
 
 Since each platform uses its native webview (WebView2, WebKit, WebKitGTK), your web content may behave differently across Windows, macOS, and Linux. Test on all target platforms, especially when using newer web features.
 
-## No automatic dependency checks
+## iOS device builds only
 
+iOS support currently ships an arm64 device xcframework. Simulator slices are not included yet.
+
+## No automatic dependency checks
 The extension doesn't verify or install required dependencies like WebKitGTK on Linux. You're responsible for ensuring users have the necessary libraries installed and handling missing dependencies gracefully.
 
 We are open for handling this on Godot WRY's side, so contributions are welcomed.

@@ -56,6 +56,15 @@ To build a universal binary (works on both Intel and Apple Silicon):
 just build-macos-universal
 ```
 
+### iOS (device)
+
+To build the iOS device xcframework, run this on macOS with Xcode installed:
+
+```bash
+rustup target add aarch64-apple-ios
+just build-ios
+```
+
 ### Other platforms
 
 If you want to build for a specific platform other than your current one, you'll need to install the appropriate Rust target first:

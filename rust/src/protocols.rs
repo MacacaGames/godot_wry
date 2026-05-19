@@ -28,6 +28,11 @@ pub fn get_res_response(request: Request<Vec<u8>>) -> Response<Cow<'static, [u8]
         let index_path_str = GString::from(index_path.to_str().unwrap_or_default());
         if FileAccess::file_exists(&index_path_str) {
             if !uri.path().ends_with('/') {
+                #[cfg(any(target_os = "macos", target_os = "ios"))]
+                let redirect_url =
+                    format!("res://{}{}/", uri.host().unwrap_or_default(), uri.path());
+
+                #[cfg(not(any(target_os = "macos", target_os = "ios")))]
                 let redirect_url = format!(
                     "http://res.{}{}/",
                     uri.host().unwrap_or_default(),

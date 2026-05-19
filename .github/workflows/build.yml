@@ -22,6 +22,9 @@ jobs:
           - os-name: 🍎 macOS (Universal)
             runs-on: macos-latest
             target: universal-apple-darwin
+          - os-name: 📱 iOS (arm64)
+            runs-on: macos-latest
+            target: aarch64-apple-ios
           - os-name: 🪟 Windows (64-bit)
             runs-on: windows-latest
             target: x86_64-pc-windows-msvc
@@ -44,10 +47,10 @@ jobs:
         uses: extractions/setup-just@v1
 
       - name: Build binaries
-        run: just ${{ matrix.platform.target == 'universal-apple-darwin' && 'build-macos-universal' || 'build' }}
+        run: just ${{ matrix.platform.target == 'universal-apple-darwin' && 'build-macos-universal' || matrix.platform.target == 'aarch64-apple-ios' && 'build-ios' || 'build' }}
 
       - name: Code sign and notarize library
-        if: ${{ matrix.platform.runs-on == 'macos-latest' && github.ref == 'refs/heads/main' }}
+        if: ${{ matrix.platform.target == 'universal-apple-darwin' && github.ref == 'refs/heads/main' }}
         env:
           APPLE_CERT_BASE64: ${{ secrets.APPLE_CERT_BASE64 }}
           APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}

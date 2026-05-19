@@ -672,12 +672,12 @@ impl WebView {
         if let Some(stripped) = url_str.strip_prefix("res://") {
             let path = stripped.replace("\\", "/");
             
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "macos", target_os = "ios"))]
             {
                 url_str = format!("res://{}", path);
             }
 
-            #[cfg(not(target_os = "linux"))]
+            #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "ios")))]
             {
                 url_str = format!("http://res.{}", path);
             }

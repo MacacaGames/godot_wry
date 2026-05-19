@@ -12,7 +12,7 @@ Unlike frameworks like CEF (Chromium Embedded Framework), which require bundling
 | **Mac (Intel, Apple Sillicon)** | ✅ Supported   | WebKit                     |
 | **Linux (X11)**                 | 🚧 Supported\* | WebKitGTK                  |
 | **Android**                     | ⏳ Planned     | Android WebView (Chromium) |
-| **iOS**                         | ⏳ Planned     | WebKit                     |
+| **iOS (device)**                | 🚧 Supported\* | WebKit                     |
 | **Browser/HTML5**               | ⏳ Planned     | —                          |
 
 ### Linux
@@ -21,9 +21,13 @@ Unlike frameworks like CEF (Chromium Embedded Framework), which require bundling
 
 \* X11 support only. Transparency is currently not supported on Linux. See [#17](https://github.com/doceazedo/godot_wry/issues/17).
 
-### Android/iOS
+### iOS
 
-WRY itself already has [mobile support](https://github.com/tauri-apps/wry/blob/dev/MOBILE.md). Contributions to add Android/iOS support in this extension are welcome!
+\* iOS exports currently ship a device-only arm64 xcframework.
+
+### Android
+
+WRY itself already has [mobile support](https://github.com/tauri-apps/wry/blob/dev/MOBILE.md). Contributions to add Android support in this extension are welcome!
 
 ## Use cases
 
