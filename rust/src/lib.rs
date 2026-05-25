@@ -45,7 +45,7 @@ struct WebView {
     base: Base<Control>,
     webview: Option<wry::WebView>,
     window_id: i32,
-    previous_global_position: Vector2,
+    previous_native_position: Vector2,
     previous_viewport_size: Vector2i,
     previous_window_position: Vector2i,
     previous_content_scale_factor: f32,
@@ -88,7 +88,7 @@ impl IControl for WebView {
             base,
             webview: None,
             window_id: 0,
-            previous_global_position: Vector2::default(),
+            previous_native_position: Vector2::default(),
             previous_viewport_size: Vector2i::default(),
             previous_window_position: Vector2i::default(),
             previous_content_scale_factor: 1.0,
@@ -177,13 +177,14 @@ impl WebView {
             .map(|w| w.get_content_scale_factor())
             .unwrap_or(1.0);
 
-        let needs_resize = self.base().get_global_position() != self.previous_global_position
+        let native_position = self.compute_native_position();
+        let needs_resize = native_position != self.previous_native_position
             || viewport_size != self.previous_viewport_size
             || window_position != self.previous_window_position
             || content_scale_factor != self.previous_content_scale_factor;
 
         if needs_resize {
-            self.previous_global_position = self.base().get_global_position();
+            self.previous_native_position = native_position;
             self.previous_viewport_size = viewport_size;
             self.previous_window_position = window_position;
             self.previous_content_scale_factor = content_scale_factor;
@@ -598,7 +599,7 @@ impl WebView {
                     size: PhysicalSize::new(window_size.x, window_size.y).into(),
                 }
             } else {
-                let pos = self.base().get_global_position();
+                let pos = self.compute_native_position();
                 let size = self.base().get_size();
                 let (scale_x, scale_y) = self.get_content_scale();
                 let phys_x = (pos.x * scale_x).round();
@@ -610,6 +611,21 @@ impl WebView {
             };
             let _ = webview.set_bounds(rect);
         }
+    }
+
+    fn compute_native_position(&self) -> Vector2 {
+        let mut pos = self.base().get_global_position();
+        let mut current = self.base().get_window();
+
+        while let Some(window) = current {
+            if !window.is_embedded() {
+                break;
+            }
+            let win_pos = window.get_position();
+            pos += Vector2::new(win_pos.x as f32, win_pos.y as f32);
+            current = window.get_parent().and_then(|p| p.get_window());
+        }
+        pos
     }
 
     fn get_content_scale(&self) -> (f32, f32) {
